@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feedback Reader — Katipunero</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <!--
+      FEEDBACK READER (for the developer only).
+      Reads every Feedback row from the Sheet's Apps Script (?view=feedback&key=…). The key is a
+      password YOU set in Apps Script (Script properties → READER_KEY); without it the script
+      returns nothing. The "issues" summary is plain keyword counting done in your browser:
+      no answer is sent to any AI tool or anywhere else. Sign-ups (names, emails) are never loaded.
+      Add ?demo=1 to preview with made-up reports.
+    -->
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #0c0a08; --paper: #efe4cf; --sheet: #f6eedd; --crimson: #c8202a; --line: rgba(12,10,8,0.18);
+        --text-primary: #0c0a08; --text-secondary: #4a4033; --text-muted: #6b5f4d;
+        --series-1: #b81d27; --track: rgba(12,10,8,0.08); --mark: #ffe08a; --ok: #3f6b3a;
+        --display: "Big Shoulders Display", Impact, sans-serif; --serif: "IM Fell English", Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { background: var(--paper); color: var(--text-primary); font-family: var(--serif); font-size: 18px; line-height: 1.5; }
+      header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px clamp(16px, 4vw, 56px); background: var(--ink); color: var(--paper); }
+      header a, header button { color: var(--paper); text-decoration: none; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; background: none; border: 0; cursor: pointer; }
+      main { max-width: 1080px; margin: 0 auto; padding: clamp(32px, 6vw, 64px) 16px 80px; }
+      .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--crimson); }
+      h1 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(48px, 8vw, 92px); line-height: 0.9; margin: 12px 0 14px; }
+      .lede { color: var(--text-secondary); max-width: 680px; }
+      .status { margin-top: 14px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; color: var(--text-muted); }
+      .demo { display: none; margin-top: 18px; padding: 10px 14px; background: var(--mark); font-family: var(--mono); font-size: 13px; }
+      .is-demo .demo { display: block; }
+
+      /* lock screen */
+      .lock { margin-top: 28px; background: var(--sheet); border: 1px solid var(--line); box-shadow: 8px 8px 0 var(--ink); padding: clamp(18px, 3vw, 30px); max-width: 560px; }
+      .lock label { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+      .lock input[type=password] { width: 100%; margin-top: 8px; padding: 12px 14px; font: 16px var(--mono); border: 1px solid var(--ink); background: #fff; }
+      .lock .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+      .lock .remember { font-family: var(--mono); font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--text-secondary); display: flex; gap: 8px; align-items: center; }
+      button.go { background: var(--crimson); color: #fff; border: 0; padding: 12px 22px; font: 800 18px var(--display); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+      .lock .err { color: var(--crimson); font-family: var(--mono); font-size: 13px; margin-top: 12px; min-height: 1em; }
+      .lock .help { margin-top: 16px; font-size: 15px; color: var(--text-secondary); }
+      .lock .help code { font-family: var(--mono); font-size: 13px; background: var(--track); padding: 1px 5px; }
+
+      /* filters */
+      .filters { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; margin-top: 26px; padding: 12px 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+      .filters label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); display: grid; gap: 4px; }
+      .filters select, .filters input { font: 14px var(--mono); padding: 7px 9px; border: 1px solid var(--line); background: var(--sheet); color: var(--text-primary); min-width: 0; }
+      .filters input { width: min(260px, 70vw); }
+
+      .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 22px; }
+      .tile { background: var(--sheet); border: 1px solid var(--line); padding: 14px 16px; }
+      .tile .label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+      .tile .value { font-family: var(--display); font-weight: 900; font-size: 42px; line-height: 1; margin-top: 8px; }
+      .tile .note { font-size: 14px; color: var(--text-secondary); margin-top: 6px; }
+
+      section.card { margin-top: 28px; background: var(--sheet); border: 1px solid var(--line); box-shadow: 8px 8px 0 var(--ink); padding: clamp(18px, 3vw, 30px); }
+      .card h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 28px; letter-spacing: 0.02em; line-height: 1.05; }
+      .card .q { color: var(--text-secondary); font-style: italic; margin-top: 4px; font-size: 16px; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+      @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+      .empty { font-family: var(--mono); font-size: 13px; color: var(--text-muted); padding: 14px 0 0; }
+
+      /* issues */
+      .issues { list-style: none; margin-top: 18px; display: grid; gap: 10px; }
+      .issue { border: 1px solid var(--line); background: #fbf6ec; }
+      .issue > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 12px 14px; }
+      .issue > summary::-webkit-details-marker { display: none; }
+      .issue .n { font-family: var(--display); font-weight: 900; font-size: 34px; line-height: 1; text-align: right; color: var(--crimson); }
+      .issue .t { font-weight: 400; }
+      .issue .t b { display: block; font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+      .issue .t span { font-size: 15px; color: var(--text-secondary); }
+      .issue .sev { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border: 1px solid currentColor; white-space: nowrap; }
+      .sev.high { color: var(--crimson); } .sev.med { color: #8a5a00; } .sev.low { color: var(--text-muted); }
+      .issue .quotes { padding: 0 14px 14px 92px; display: grid; gap: 8px; }
+      @media (max-width: 560px) { .issue > summary { grid-template-columns: 44px 1fr; } .issue .sev { grid-column: 2; justify-self: start; } .issue .quotes { padding-left: 14px; } .issue .n { font-size: 28px; } }
+      blockquote { font-size: 16px; border-left: 3px solid var(--crimson); padding: 2px 0 2px 12px; color: var(--text-primary); }
+      blockquote cite { display: block; font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+      mark { background: var(--mark); color: inherit; padding: 0 1px; }
+
+      /* bars */
+      .bars { margin-top: 16px; display: grid; gap: 8px; }
+      .bar-row { display: grid; grid-template-columns: minmax(110px, 38%) 1fr 64px; gap: 10px; align-items: center; font-size: 15px; }
+      .bar-row .lbl { color: var(--text-secondary); line-height: 1.2; }
+      .bar-row .trk { height: 14px; background: var(--track); }
+      .bar-row .fill { height: 100%; background: var(--series-1); }
+      .bar-row .num { font-family: var(--mono); font-size: 12px; color: var(--text-secondary); text-align: right; }
+
+      /* reports */
+      .reports { margin-top: 18px; display: grid; gap: 14px; }
+      .report { border: 1px solid var(--line); background: #fbf6ec; padding: 14px 16px; }
+      .report .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+      .report .meta b { color: var(--text-primary); font-weight: 500; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .chip { font-family: var(--mono); font-size: 11px; padding: 2px 7px; background: var(--track); color: var(--text-secondary); }
+      .chip.bad { background: rgba(200,32,42,0.13); color: #8d151d; }
+      .report dl { margin-top: 10px; display: grid; gap: 8px; }
+      .report dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+      .report dd { font-size: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .more { margin-top: 14px; }
+      .more button { font: 13px var(--mono); padding: 8px 14px; border: 1px solid var(--ink); background: transparent; cursor: pointer; }
+      .small { font-family: var(--mono); font-size: 12px; color: var(--text-muted); margin-top: 40px; line-height: 1.6; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="../"><img src="../assets/img/logo-on-dark.svg" alt="Katipunero" style="height: 28px; display: block" /></a>
+      <button type="button" id="lock-again" hidden>Lock ⨯</button>
+    </header>
+    <main>
+      <div class="kicker">Para sa gumagawa lang · Developer only</div>
+      <h1>What they<br />told us</h1>
+      <p class="lede">Every playtest feedback report, with the problems players run into most counted and grouped for you. The grouping is plain keyword matching in this browser. No answer is sent to an AI tool.</p>
+      <p class="demo">DEMO DATA — made-up reports to preview the page. Remove <code>?demo=1</code> from the address to read the real ones.</p>
+      <p class="status" id="status"></p>
+
+      <form class="lock" id="lock" hidden autocomplete="off">
+        <label for="key">Reader password</label>
+        <input type="password" id="key" required autocomplete="current-password" />
+        <div class="row">
+          <button class="go" type="submit">Open</button>
+          <label class="remember"><input type="checkbox" id="remember" /> Remember on this computer</label>
+        </div>
+        <p class="err" id="err" role="alert"></p>
+        <p class="help">First time? In the Sheet's <b>Apps Script</b>: paste the updated <code>tools/google-sheet-collector.gs</code>, then <b>Project Settings → Script properties → Add</b> <code>READER_KEY</code> with a long password of your own, then <b>Deploy → Manage deployments → Edit → New version</b>. Type that password here.</p>
+      </form>
+
+      <div id="app" hidden>
+        <div class="filters">
+          <label>Build <select id="f-build"></select></label>
+          <label>Got to <select id="f-wave"></select></label>
+          <label>Search answers <input type="search" id="f-q" placeholder="e.g. camera, agaw, lag" /></label>
+        </div>
+
+        <div class="tiles" id="tiles"></div>
+
+        <section class="card">
+          <h2>Issues to look at</h2>
+          <p class="q">Ranked by how many reports raise each one. Open a row to read what players wrote.</p>
+          <ul class="issues" id="issues"></ul>
+        </section>
+
+        <div class="grid2">
+          <section class="card"><h2>Agaw (disarm)</h2><p class="q">"Did you manage an Agaw?"</p><div class="bars" id="b-agaw"></div></section>
+          <section class="card"><h2>The Teniente's whistle</h2><p class="q">"When the Teniente ran to blow his whistle…"</p><div class="bars" id="b-ten"></div></section>
+          <section class="card"><h2>How far they got</h2><p class="q">Furthest wave, as players reported it.</p><div class="bars" id="b-wave"></div></section>
+          <section class="card"><h2>Did it run smoothly?</h2><p class="q">Performance and controls.</p><div class="bars" id="b-perf"></div></section>
+        </div>
+
+        <section class="card">
+          <h2>What they loved</h2>
+          <p class="q">"Best moment" answers. Worth keeping whatever you change.</p>
+          <div class="reports" id="loved"></div>
+        </section>
+
+        <section class="card">
+          <h2>Every report</h2>
+          <p class="q" id="count-line">Newest first.</p>
+          <div class="reports" id="reports"></div>
+          <div class="more" id="more" hidden><button type="button">Show 20 more</button></div>
+        </section>
+
+        <p class="small">Source: the Feedback tab of the playtest Google Sheet. Sign-ups (names, emails) are never loaded here. This page is not linked from the site and is hidden from search engines; the password is what keeps the answers private, so don't share it.</p>
+      </div>
+    </main>
+
+    <script src="../assets/js/config.js"></script>
+    <script>
+      (function () {
+        "use strict";
+        var demo = /[?&]demo=1/.test(location.search);
+        if (demo) document.body.classList.add("is-demo");
+        var url = (window.KATIPUNERO && window.KATIPUNERO.SHEET_URL) || "";
+        var $ = function (id) { return document.getElementById(id); };
+        var KEY_NAME = "katipunero-reader-key";
+
+        // ───────── labels (match the feedback form) ─────────
+        var L = {
+          furthest_wave: { wave1: "Wave 1", wave2: "Wave 2", wave3: "Wave 3", wave4: "Wave 4 (the Teniente)", won: "Won all four" },
+          agaw_result: { yes: "Yes", tried: "Tried but couldn't make it work", unknown: "Didn't know how" },
+          teniente_whistle: { stopped: "Caught him, stopped the whistle", tried: "Chased him, his men still came", let: "Saw him run, let him go", missed: "Didn't notice he ran", not_reached: "Didn't reach wave 4" },
+          performance: { smooth: "Smooth", some: "Some stutter", bad: "Laggy / hard to play", broken: "Didn't load" },
+          controls: { kbm: "Keyboard + mouse", controller: "Controller" }
+        };
+        var TEXT_FIELDS = [["frustration", "Most frustrating"], ["bugs", "Bugs / anything else"], ["arnis_authenticity", "Felt like arnis?"], ["best_moment", "Best moment"]];
+
+        // ───────── themes: keyword groups (English + Filipino), matched as word starts ─────────
+        var THEMES = [
+          { id: "agaw", name: "Agaw / disarm", hint: "Players can't trigger or don't understand the disarm.", words: ["agaw", "disarm", "steal", "take his", "take the", "grab", "saber", "sword", "agawin", "kunin"] },
+          { id: "parry", name: "Sangga / parry timing", hint: "Parry window feels wrong or the tell is hard to read.", words: ["parry", "parried", "sangga", "block", "timing", "window", "too early", "too late", "flash", "telegraph", "salag"] },
+          { id: "camera", name: "Camera", hint: "Camera angle, spin, walls or losing enemies off-screen.", words: ["camera", "cam ", "camera angle", "view", "can't see", "cant see", "off-screen", "offscreen", "behind me", "kamera", "hindi makita"] },
+          { id: "target", name: "Targeting / lock-on", hint: "Strikes go the wrong way or wanting a lock-on.", words: ["lock", "lock-on", "target", "aim", "wrong enemy", "wrong way", "facing", "direction", "tama sa"] },
+          { id: "controls", name: "Controls / input", hint: "Buttons, mapping, unresponsive or confusing inputs.", words: ["control", "button", "key", "mouse", "input", "unresponsive", "delay", "laggy input", "keyboard", "controller", "gamepad", "pindot", "pindutan"] },
+          { id: "teniente", name: "Teniente / wave 4", hint: "The officer fight: pistol, whistle, guards.", words: ["teniente", "officer", "pistol", "revolver", "whistle", "reinforce", "refuerzo", "wave 4", "boss", "pito", "baril"] },
+          { id: "cazador", name: "Cazador / rifle shots", hint: "Getting shot, aim line, evading bullets.", words: ["cazador", "rifle", "gun", "shot", "shoot", "bullet", "sniper", "red line", "aim line", "binaril", "putok"] },
+          { id: "hard", name: "Too hard / unfair", hint: "Deaths that feel cheap, too much damage, swarmed.", words: ["hard", "unfair", "cheap", "died", "die ", "dead", "too much damage", "too many", "swarm", "gang", "mahirap", "namatay", "talo"] },
+          { id: "easy", name: "Too easy / repetitive", hint: "Not enough challenge or variety.", words: ["easy", "boring", "repetitive", "spam", "mash", "same", "madali", "nakakasawa", "paulit"] },
+          { id: "perf", name: "Lag / loading", hint: "Frame rate, stutter, slow or failed load.", words: ["lag", "fps", "frame", "stutter", "slow", "freeze", "froze", "load", "loading", "choppy", "mabagal", "nag-hang", "hang"] },
+          { id: "bug", name: "Bugs / glitches", hint: "Stuck, clipping, crashes, things that broke.", words: ["bug", "glitch", "stuck", "clip", "fall through", "fell through", "crash", "broke", "broken", "error", "invisible", "t-pose", "sira", "naipit"] },
+          { id: "tutorial", name: "Didn't know what to do", hint: "Unclear goals, moves or tutorial.", words: ["confus", "didn't know", "didnt know", "don't know", "dont know", "how to", "tutorial", "explain", "unclear", "what to do", "hindi ko alam", "paano", "nalito", "lito"] },
+          { id: "audio", name: "Sound", hint: "Missing, loud or wrong sounds and music.", words: ["sound", "audio", "music", "loud", "quiet", "volume", "tunog", "ingay"] },
+          { id: "visual", name: "Visuals / readability", hint: "Too dark, hard to see enemies or effects.", words: ["dark", "bright", "hard to see", "visual", "graphic", "ugly", "blurry", "madilim", "malabo"] }
+        ];
+        THEMES.forEach(function (t) {
+          t.re = new RegExp("(^|[^\\p{L}])(" + t.words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")", "giu");
+          t.re.themed = true; // group 1 = the character before the word, group 2 = the word
+        });
+
+        // ───────── load ─────────
+        var all = [];
+        var shown = 20;
+
+        function saved() { try { return localStorage.getItem(KEY_NAME) || sessionStorage.getItem(KEY_NAME) || ""; } catch (e) { return ""; } }
+        function save(k, remember) { try { sessionStorage.setItem(KEY_NAME, k); if (remember) localStorage.setItem(KEY_NAME, k); } catch (e) {} }
+        function forget() { try { localStorage.removeItem(KEY_NAME); sessionStorage.removeItem(KEY_NAME); } catch (e) {} }
+
+        function showLock(msg) {
+          $("app").hidden = true; $("lock").hidden = false; $("lock-again").hidden = true;
+          $("err").textContent = msg || ""; $("status").textContent = "";
+          $("key").value = ""; $("key").focus();
+        }
+
+        function load(key) {
+          $("status").textContent = "Loading…"; $("err").textContent = "";
+          fetch(url + "?view=feedback&key=" + encodeURIComponent(key), { referrerPolicy: "no-referrer" })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (d && d.error === "off") { forget(); return showLock("The reader is switched off: READER_KEY isn't set in Apps Script yet (or the new script version isn't deployed). See the steps below."); }
+              if (!d || d.error || !Array.isArray(d.rows)) { forget(); return showLock("That password didn't work."); }
+              save(key, $("remember").checked);
+              start(d.rows, d.updated_at);
+            })
+            .catch(function () { $("status").textContent = ""; showLock("Couldn't reach the Sheet. If you only just pasted the new script, deploy a New version, then try again."); });
+        }
+
+        $("lock").addEventListener("submit", function (e) { e.preventDefault(); var k = $("key").value.trim(); if (k) load(k); });
+        $("lock-again").addEventListener("click", function () { forget(); all = []; showLock(""); });
+
+        if (demo) start(DEMO(), new Date().toISOString());
+        else if (!url) $("status").textContent = "No Sheet connected (SHEET_URL is empty in assets/js/config.js). Add ?demo=1 to preview.";
+        else if (saved()) load(saved());
+        else showLock("");
+
+        // ───────── render ─────────
+        function start(rows, updated) {
+          all = rows.map(normalise).sort(function (a, b) { return b.t - a.t; });
+          $("lock").hidden = true; $("app").hidden = false; $("lock-again").hidden = demo;
+          $("status").textContent = all.length + " reports · loaded " + new Date(updated).toLocaleString();
+          fillSelect($("f-build"), "All builds", uniq(all.map(function (r) { return r.build || "(before v0.5)"; })));
+          fillSelect($("f-wave"), "Any wave", Object.keys(L.furthest_wave).map(function (k) { return [k, L.furthest_wave[k]]; }));
+          ["f-build", "f-wave"].forEach(function (id) { $(id).onchange = function () { shown = 20; render(); }; });
+          var t; $("f-q").oninput = function () { clearTimeout(t); t = setTimeout(function () { shown = 20; render(); }, 150); };
+          $("more").firstElementChild.onclick = function () { shown += 20; renderReports(filtered()); };
+          render();
+        }
+
+        function normalise(r) {
+          var o = {};
+          for (var k in r) o[k] = r[k] == null ? "" : String(r[k]).trim();
+          o.t = Date.parse(o.received_at) || 0;
+          o.text = TEXT_FIELDS.map(function (f) { return o[f[0]] || ""; }).join("\n");
+          o.problemText = [o.frustration, o.bugs, o.arnis_authenticity].join("\n");
+          return o;
+        }
+
+        function filtered() {
+          var b = $("f-build").value, w = $("f-wave").value, q = $("f-q").value.trim().toLowerCase();
+          return all.filter(function (r) {
+            if (b && (r.build || "(before v0.5)") !== b) return false;
+            if (w && r.furthest_wave !== w) return false;
+            if (q && (r.text + " " + (r.alias || "")).toLowerCase().indexOf(q) === -1) return false;
+            return true;
+          });
+        }
+
+        function render() {
+          var rows = filtered();
+          renderTiles(rows);
+          renderIssues(rows);
+          bars($("b-agaw"), count(rows, "agaw_result", L.agaw_result), true);
+          bars($("b-ten"), count(rows, "teniente_whistle", L.teniente_whistle), true);
+          bars($("b-wave"), count(rows, "furthest_wave", L.furthest_wave), false);
+          bars($("b-perf"), count(rows, "performance", L.performance).concat(count(rows, "controls", L.controls)), false);
+          renderLoved(rows);
+          renderReports(rows);
+        }
+
+        function scale(rows, key) {
+          var v = rows.map(function (r) { return Number(r[key]); }).filter(function (n) { return n >= 1 && n <= 5; });
+          return { n: v.length, mean: v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null, low: v.filter(function (n) { return n <= 2; }).length, high: v.filter(function (n) { return n >= 4; }).length, five: v.filter(function (n) { return n === 5; }).length, one: v.filter(function (n) { return n === 1; }).length };
+        }
+
+        function renderTiles(rows) {
+          var fun = scale(rows, "fun"), par = scale(rows, "parry_readable"), dif = scale(rows, "difficulty");
+          var smooth = rows.filter(function (r) { return r.performance === "smooth"; }).length;
+          var perfN = rows.filter(function (r) { return r.performance; }).length;
+          var tiles = [
+            ["Reports", rows.length, rows.length === all.length ? "all of them" : "of " + all.length + " (filtered)"],
+            ["Fun", fmt(fun.mean), fun.n ? "1 = not at all, 5 = very · " + fun.n + " answers" : "no answers"],
+            ["Parry readable", fmt(par.mean), par.n ? "1 = never, 5 = always" : "no answers"],
+            ["Difficulty", fmt(dif.mean), dif.n ? "1 = too easy, 5 = too hard · 3 is ideal" : "no answers"],
+            ["Ran smoothly", perfN ? Math.round(100 * smooth / perfN) + "%" : "–", perfN ? smooth + " of " + perfN : "no answers"]
+          ];
+          $("tiles").innerHTML = "";
+          tiles.forEach(function (t) {
+            var d = el("div", "tile");
+            d.appendChild(el("div", "label", t[0])); d.appendChild(el("div", "value", String(t[1]))); d.appendChild(el("div", "note", t[2]));
+            $("tiles").appendChild(d);
+          });
+        }
+
+        function renderIssues(rows) {
+          var list = [];
+          var n = rows.length;
+          // From the multiple-choice questions.
+          var agawBad = rows.filter(function (r) { return r.agaw_result === "tried" || r.agaw_result === "unknown"; });
+          var agawN = rows.filter(function (r) { return r.agaw_result; }).length;
+          if (agawBad.length) list.push(issue(agawBad.length, "Agaw isn't landing", agawBad.filter(function (r) { return r.agaw_result === "unknown"; }).length + " didn't know how, " + agawBad.filter(function (r) { return r.agaw_result === "tried"; }).length + " tried but couldn't (of " + agawN + " who answered).", agawBad, null, agawN));
+          var tenMiss = rows.filter(function (r) { return r.teniente_whistle === "missed"; });
+          var tenN = rows.filter(function (r) { return r.teniente_whistle && r.teniente_whistle !== "not_reached"; }).length;
+          if (tenMiss.length) list.push(issue(tenMiss.length, "Didn't notice the Teniente run", "The ¡RETIRADA! moment went unseen (of " + tenN + " who reached wave 4).", tenMiss, null, tenN));
+          var par = rows.filter(function (r) { var v = Number(r.parry_readable); return v >= 1 && v <= 2; });
+          if (par.length) list.push(issue(par.length, "Parry tell hard to read", "Rated 1–2 on \"I could tell when to parry\".", par, null, scale(rows, "parry_readable").n));
+          var hard = rows.filter(function (r) { return Number(r.difficulty) === 5; });
+          if (hard.length) list.push(issue(hard.length, "Rated too hard (5/5)", "Look at where they stopped: " + topWave(hard) + ".", hard, null, scale(rows, "difficulty").n));
+          var easy = rows.filter(function (r) { return Number(r.difficulty) === 1; });
+          if (easy.length) list.push(issue(easy.length, "Rated too easy (1/5)", "", easy, null, scale(rows, "difficulty").n));
+          var unfun = rows.filter(function (r) { var v = Number(r.fun); return v >= 1 && v <= 2; });
+          if (unfun.length) list.push(issue(unfun.length, "Didn't find it fun", "Rated 1–2 on \"Combat was fun\". Read these first.", unfun, null, scale(rows, "fun").n));
+          var perf = rows.filter(function (r) { return r.performance === "bad" || r.performance === "broken"; });
+          if (perf.length) list.push(issue(perf.length, "Laggy or didn't load", (function (b) { return b ? b + " couldn't load it at all." : "Ran, but badly."; })(perf.filter(function (r) { return r.performance === "broken"; }).length), perf, null, rows.filter(function (r) { return r.performance; }).length));
+          // From the written answers.
+          THEMES.forEach(function (t) {
+            var hits = rows.filter(function (r) { t.re.lastIndex = 0; return t.re.test(r.problemText); });
+            if (hits.length) list.push(issue(hits.length, "Mentions: " + t.name, t.hint, hits, t.re, n));
+          });
+          list.sort(function (a, b) { return b.count - a.count || (b.sev === "high") - (a.sev === "high"); });
+
+          var ul = $("issues"); ul.innerHTML = "";
+          if (!list.length) { ul.appendChild(el("li", "empty", n ? "Nothing flagged in these reports." : "No reports match.")); return; }
+          list.forEach(function (it) {
+            var li = el("li"); var d = el("details", "issue"); var s = el("summary");
+            s.appendChild(el("div", "n", String(it.count)));
+            var t = el("div", "t"); t.appendChild(el("b", "", it.title)); if (it.note) t.appendChild(el("span", "", it.note)); s.appendChild(t);
+            s.appendChild(el("div", "sev " + it.sev, it.sevLabel));
+            d.appendChild(s);
+            var q = el("div", "quotes");
+            d.addEventListener("toggle", function once() {
+              if (!d.open || q.childElementCount) return;
+              var any = 0;
+              it.rows.forEach(function (r) {
+                var txt = it.re ? matchingAnswer(r, it.re) : (r.frustration || r.bugs || r.arnis_authenticity);
+                if (!txt) return;
+                any++; q.appendChild(quote(txt, r, it.re));
+              });
+              if (!any) q.appendChild(el("p", "empty", "These players didn't write anything for this. Use the filters or search to look at their reports."));
+            });
+            d.appendChild(q); li.appendChild(d); ul.appendChild(li);
+          });
+        }
+
+        function issue(count, title, note, rows, re, of) {
+          var share = of ? count / of : 0;
+          var sev = count >= 3 && share >= 0.3 ? "high" : count >= 2 && share >= 0.15 ? "med" : "low";
+          return { count: count, title: title, note: note, rows: rows, re: re, sev: sev, sevLabel: (of ? Math.round(100 * share) + "% · " : "") + { high: "big", med: "some", low: "a few" }[sev] };
+        }
+
+        function matchingAnswer(r, re) {
+          var parts = [r.frustration, r.bugs, r.arnis_authenticity].filter(Boolean);
+          var hit = parts.filter(function (p) { re.lastIndex = 0; return re.test(p); });
+          return hit.join("\n");
+        }
+
+        function topWave(rows) {
+          var c = count(rows, "furthest_wave", L.furthest_wave).filter(function (x) { return x[1]; });
+          return c.length ? c.sort(function (a, b) { return b[1] - a[1]; })[0][0] : "not answered";
+        }
+
+        function renderLoved(rows) {
+          var box = $("loved"); box.innerHTML = "";
+          var best = rows.filter(function (r) { return r.best_moment; }).slice(0, 8);
+          if (!best.length) { box.appendChild(el("p", "empty", "No best-moment answers yet.")); return; }
+          best.forEach(function (r) { box.appendChild(quote(r.best_moment, r, null)); });
+        }
+
+        function renderReports(rows) {
+          var box = $("reports"); box.innerHTML = "";
+          var q = $("f-q").value.trim();
+          var re = q ? new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi") : null;
+          $("count-line").textContent = rows.length + (rows.length === 1 ? " report" : " reports") + ", newest first.";
+          if (!rows.length) box.appendChild(el("p", "empty", "No reports match."));
+          rows.slice(0, shown).forEach(function (r) {
+            var c = el("article", "report");
+            var m = el("div", "meta");
+            m.appendChild(metaItem("", r.alias || "(no war name)", true));
+            m.appendChild(metaItem("", r.t ? new Date(r.t).toLocaleString() : ""));
+            m.appendChild(metaItem("build ", r.build || "before v0.5"));
+            if (r.run_sid) m.appendChild(metaItem("", "stats linked"));
+            c.appendChild(m);
+            var chips = el("div", "chips");
+            chip(chips, L.furthest_wave[r.furthest_wave], false);
+            if (r.fun) chip(chips, "fun " + r.fun + "/5", Number(r.fun) <= 2);
+            if (r.parry_readable) chip(chips, "parry readable " + r.parry_readable + "/5", Number(r.parry_readable) <= 2);
+            if (r.difficulty) chip(chips, "difficulty " + r.difficulty + "/5", Number(r.difficulty) === 5 || Number(r.difficulty) === 1);
+            if (r.agaw_result) chip(chips, "agaw: " + (L.agaw_result[r.agaw_result] || r.agaw_result), r.agaw_result !== "yes");
+            if (r.teniente_whistle) chip(chips, "whistle: " + (L.teniente_whistle[r.teniente_whistle] || r.teniente_whistle), r.teniente_whistle === "missed");
+            if (r.performance) chip(chips, L.performance[r.performance] || r.performance, r.performance === "bad" || r.performance === "broken");
+            if (r.controls) chip(chips, L.controls[r.controls] || r.controls, false);
+            c.appendChild(chips);
+            var dl = el("dl");
+            TEXT_FIELDS.forEach(function (f) {
+              if (!r[f[0]]) return;
+              dl.appendChild(el("dt", "", f[1]));
+              var dd = el("dd"); highlight(dd, r[f[0]], re); dl.appendChild(dd);
+            });
+            if (dl.childElementCount) c.appendChild(dl);
+            box.appendChild(c);
+          });
+          $("more").hidden = rows.length <= shown;
+        }
+
+        // ───────── helpers ─────────
+        function count(rows, key, labels) {
+          return Object.keys(labels).map(function (k) { return [labels[k], rows.filter(function (r) { return r[key] === k; }).length]; });
+        }
+        function bars(box, data, hideZeroTotal) {
+          box.innerHTML = "";
+          var total = data.reduce(function (a, d) { return a + d[1]; }, 0);
+          if (!total) { box.appendChild(el("p", "empty", "No answers yet" + (hideZeroTotal ? " (this question arrived with v0.5)." : "."))); return; }
+          var max = Math.max.apply(null, data.map(function (d) { return d[1]; }));
+          data.forEach(function (d) {
+            var row = el("div", "bar-row");
+            row.appendChild(el("div", "lbl", d[0]));
+            var trk = el("div", "trk"); var f = el("div", "fill"); f.style.width = (max ? 100 * d[1] / max : 0) + "%"; trk.appendChild(f); row.appendChild(trk);
+            row.appendChild(el("div", "num", d[1] + " · " + Math.round(100 * d[1] / total) + "%"));
+            box.appendChild(row);
+          });
+        }
+        function quote(text, r, re) {
+          var b = el("blockquote"); var p = el("div"); highlight(p, text, re); b.appendChild(p);
+          b.appendChild(el("cite", "", (r.alias || "anonymous") + " · " + (L.furthest_wave[r.furthest_wave] || "wave ?") + " · " + (r.build || "before v0.5")));
+          return b;
+        }
+        // Builds text nodes + <mark> safely: player text is never inserted as HTML.
+        function highlight(node, text, re) {
+          if (!re) { node.textContent = text; return; }
+          var last = 0; re.lastIndex = 0; var m;
+          while ((m = re.exec(text))) {
+            var start = re.themed ? m.index + m[1].length : m.index;
+            var word = re.themed ? m[2] : m[0];
+            node.appendChild(document.createTextNode(text.slice(last, start)));
+            node.appendChild(el("mark", "", word));
+            last = start + word.length;
+          }
+          node.appendChild(document.createTextNode(text.slice(last)));
+        }
+        function chip(box, text, bad) { if (text) box.appendChild(el("span", "chip" + (bad ? " bad" : ""), text)); }
+        function metaItem(prefix, value, strong) { var s = el("span"); if (prefix) s.appendChild(document.createTextNode(prefix)); s.appendChild(el(strong ? "b" : "span", "", value)); return s; }
+        function fillSelect(sel, anyLabel, items) {
+          sel.innerHTML = ""; sel.appendChild(new Option(anyLabel, ""));
+          items.forEach(function (it) { var v = Array.isArray(it) ? it : [it, it]; sel.appendChild(new Option(v[1], v[0])); });
+        }
+        function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }).sort().reverse(); }
+        function fmt(v) { return v == null ? "–" : v.toFixed(1); }
+        function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+        function DEMO() {
+          var d = function (h) { return new Date(Date.now() - h * 3600e3).toISOString(); };
+          return [
+            { received_at: d(1), build: "v0.5 · 2026-11-29", alias: "Kidlat", furthest_wave: "wave4", fun: 4, parry_readable: 3, difficulty: 5, best_moment: "Redonda on three guardias at once, the slow-mo was sick", frustration: "The Teniente pistol shot me from off-screen while two guards were on me. Camera didn't show him.", teniente_whistle: "missed", agaw_result: "tried", arnis_authenticity: "", controls: "kbm", performance: "smooth", bugs: "", run_sid: "x" },
+            { received_at: d(3), build: "v0.5 · 2026-11-29", alias: "Bagwis", furthest_wave: "won", fun: 5, parry_readable: 4, difficulty: 4, best_moment: "Finally did agaw and stabbed him with his own saber", frustration: "Took me forever to figure out agaw, didn't know it needs the gold flash", teniente_whistle: "stopped", agaw_result: "yes", arnis_authenticity: "Angle 5 thrust looks right. Footwork is too floaty for triangle stepping.", controls: "controller", performance: "smooth", bugs: "" },
+            { received_at: d(6), build: "v0.5 · 2026-11-29", alias: "Tala", furthest_wave: "wave3", fun: 3, parry_readable: 2, difficulty: 4, best_moment: "", frustration: "Sangga timing is too strict, I keep getting late parry. Hindi ko alam kung kailan pipindot.", teniente_whistle: "not_reached", agaw_result: "unknown", arnis_authenticity: "", controls: "kbm", performance: "some", bugs: "Got stuck on a cart near the wall" },
+            { received_at: d(20), build: "v0.4 · 2026-11-22", alias: "Datu", furthest_wave: "wave2", fun: 2, parry_readable: 2, difficulty: 5, best_moment: "Heavy hit stagger feels great", frustration: "Rifle guy shoots too often and the red line is hard to see in the dark street", controls: "kbm", performance: "bad", bugs: "fps drops when many enemies" },
+            { received_at: d(30), build: "", alias: "", furthest_wave: "wave4", fun: 4, parry_readable: 4, difficulty: 3, best_moment: "Disarming the first guardia", frustration: "Camera spins when I'm against a wall", controls: "kbm", performance: "smooth", bugs: "" }
+          ];
+        }
+      })();
+    </script>
+  </body>
+</html>
