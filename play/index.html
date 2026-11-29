@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Play — Katipunero Playtest</title>
+    <title>Maglaro — Katipunero Playtest</title>
     <meta name="robots" content="noindex">
     <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,7 +115,7 @@
       <nav>
         <button type="button" id="controls-btn" aria-expanded="false" aria-controls="drawer">Controls</button>
         <button type="button" id="full-btn" class="optional">Fullscreen</button>
-        <a class="btn hot" href="../feedback/" target="_blank" rel="noopener">Give feedback</a>
+        <a class="btn hot" href="../feedback/" target="_blank" rel="noopener">Magbigay ng feedback</a>
       </nav>
     </header>
 
@@ -124,20 +124,20 @@
       <div class="gate" id="gate">
         <div>
           <h1>TONDO<br><em>1896</em></h1>
-          <p>Four waves. One rattan stick.</p>
+          <p>Apat na wave. Isang baston na yantok.</p>
           <div class="baston" role="progressbar" aria-label="Loading game" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
-          <div class="pct" id="pct">Loading the street… 0%</div>
-          <button class="fight" id="fight" type="button">FIGHT</button>
+          <div class="pct" id="pct">Inihahanda ang kalye… 0%</div>
+          <button class="fight" id="fight" type="button">LABAN</button>
           <p class="stats-note">Anonymous gameplay stats (no names) help improve the game.
             <button type="button" id="stats-btn" aria-pressed="true">Stats: on</button> · <a href="../privacy/" target="_blank" rel="noopener">Privacy</a></p>
           <div class="err" id="err"></div>
           <div class="device" id="device">
-            <p id="device-msg">Katipunero needs a computer: a laptop or desktop with a keyboard and mouse, or a controller.</p>
-            <p class="why">It’s a 30 MB 3D game and it doesn’t have touch controls yet.</p>
-            <button type="button" id="copy-link">COPY THE LINK</button>
-            <div><button type="button" class="anyway" id="load-anyway">Try loading it here anyway</button></div>
+            <p id="device-msg">Kailangan ng Katipunero ng computer: laptop o desktop na may keyboard at mouse, o controller.</p>
+            <p class="why">30 MB na 3D game ito at wala pang touch controls.</p>
+            <button type="button" id="copy-link">KOPYAHIN ANG LINK</button>
+            <div><button type="button" class="anyway" id="load-anyway">Subukan pa ring i-load dito</button></div>
           </div>
-          <div class="mobile-note">Best on a laptop or desktop with Chrome, Edge or Firefox — keyboard + mouse or a controller.</div>
+          <div class="mobile-note">Pinakamaganda sa laptop o desktop gamit ang Chrome, Edge o Firefox — keyboard + mouse o controller.</div>
         </div>
       </div>
     </main>
@@ -147,17 +147,17 @@
       <h2>CONTROLS</h2>
       <p class="sub">Keyboard + mouse &nbsp;/&nbsp; controller</p>
       <dl class="keys">
-        <dt>WASD · L-stick</dt><dd><b>Move</b></dd>
+        <dt>WASD · L-stick</dt><dd><b>Galaw</b></dd>
         <dt>Mouse · R-stick</dt><dd><b>Camera</b></dd>
-        <dt>L-click · X / ◻</dt><dd><b>Light</b> — angles #1 → #2 → #5. Up close it becomes a <i>punyo</i>.</dd>
-        <dt>R-click · Y / △</dt><dd><b>Heavy</b> — breaks guard. Light ×3 → Heavy = <i>Redonda</i>.</dd>
-        <dt>Q · RB</dt><dd><b>Sangga</b> (parry) — press as the enemy flashes.</dd>
-        <dt>Space · A / ✕</dt><dd><b>Ilag</b> (evade) — sidestep the rifle shot.</dd>
-        <dt>R · RT</dt><dd><b>Agaw</b> (disarm) — right after a perfect parry.</dd>
-        <dt>E · B / ○</dt><dd><b>Pick up</b> a dropped saber.</dd>
-        <dt>Esc</dt><dd>Free the mouse cursor. Click the game to re-lock.</dd>
+        <dt>L-click · X / ◻</dt><dd><b>Light</b> — anggulo #1 → #2 → #5. Pag malapitan, nagiging <i>punyo</i>.</dd>
+        <dt>R-click · Y / △</dt><dd><b>Heavy</b> — binabasag ang depensa. Light ×3 → Heavy = <i>Redonda</i>.</dd>
+        <dt>Q · RB</dt><dd><b>Sangga</b> (parry) — pindutin pag nag-flash ang kalaban.</dd>
+        <dt>Space · A / ✕</dt><dd><b>Ilag</b> (evade) — umiwas sa putok ng riple.</dd>
+        <dt>R · RT</dt><dd><b>Agaw</b> (disarm) — kasunod agad ng perfect na sangga.</dd>
+        <dt>E · B / ○</dt><dd><b>Pulutin</b> ang nahulog na sable.</dd>
+        <dt>Esc</dt><dd>Pakawalan ang mouse cursor. I-click ang game para ibalik.</dd>
       </dl>
-      <p class="tip">After you win or fall, press any key to restart.<br>When you're done, click <b>Give feedback</b> — it opens in a new tab so your game keeps running.<br><a href="../#ai" target="_blank" rel="noopener" style="color: var(--lamp)">How this game was made (AI declaration)</a></p>
+      <p class="tip">Pagkatapos manalo o matalo, pindutin ang kahit anong key para umulit.<br>Pag tapos ka na, i-click ang <b>Magbigay ng feedback</b> — bubukas ito sa bagong tab para tuloy pa rin ang game mo.<br><a href="../#ai" target="_blank" rel="noopener" style="color: var(--lamp)">Paano ginawa ang game na ito (AI declaration)</a></p>
     </aside>
 
     <script src="../assets/js/config.js"></script>
@@ -198,7 +198,7 @@
       // Sign-up name from the landing page, if any (stored only in this browser).
       try {
         var who = JSON.parse(localStorage.getItem("katipunero.enlisted") || "null");
-        if (who && who.alias) document.querySelector(".gate p").textContent = "Mabuhay, " + who.alias + ". Four waves. One rattan stick.";
+        if (who && who.alias) document.querySelector(".gate p").textContent = "Mabuhay, " + who.alias + ". Apat na wave. Isang baston na yantok.";
       } catch (e) {}
 
       // Which build this is (set in assets/js/config.js); also sent with feedback and run stats.
@@ -218,7 +218,7 @@
         var copyBtn = document.getElementById("copy-link");
         copyBtn.addEventListener("click", function () {
           var link = location.href.split("#")[0];
-          function done() { copyBtn.textContent = "LINK COPIED"; }
+          function done() { copyBtn.textContent = "NAKOPYA NA ANG LINK"; }
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { window.prompt("Copy this link:", link); });
           else window.prompt("Copy this link:", link);
         });
@@ -242,7 +242,7 @@
       }, function (p) {
         var v = Math.round(p * 100);
         fill.style.width = v + "%";
-        pct.textContent = "Loading the street… " + v + "%";
+        pct.textContent = "Inihahanda ang kalye… " + v + "%";
       }).then(function (unityInstance) {
         instance = unityInstance;
         gate.classList.add("ready");
@@ -253,7 +253,7 @@
       function showError(msg) {
         var el = document.getElementById("err");
         el.style.display = "block";
-        el.textContent = "The game couldn't start: " + msg + " — try Chrome or Edge on a computer. If it still fails, tell us on the feedback form (it helps!).";
+        el.textContent = "Hindi nag-start ang game: " + msg + " — subukan ang Chrome o Edge sa computer. Kung ayaw pa rin, sabihin sa amin sa feedback form (malaking tulong!).";
       }
 
       // The click is the user gesture browsers need to start audio and lock the mouse.

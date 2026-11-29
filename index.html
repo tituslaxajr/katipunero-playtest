@@ -452,10 +452,6 @@
           <a href="#galaw" data-i18n="nav.moves">Galaw</a>
           <a href="#kaaway" data-i18n="nav.foes">Kaaway</a>
         </div>
-        <div class="lang" role="group" aria-label="Wika / Language">
-          <button type="button" data-lang="fil" aria-pressed="true" lang="fil" title="Tagalog">TL</button>
-          <button type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
-        </div>
         <button class="snd" id="snd" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Sound off</span></button>
         <a class="cta-mini" href="#enlist" data-i18n="nav.enlist">Sumali</a>
       </nav>
@@ -664,16 +660,14 @@
               <input type="hidden" name="sangga_best_ms" id="f-best" />
               <input type="hidden" name="sangga_perfects" id="f-perf" />
 
-              <!-- Each run of words is its own span so the inputs can stay put when the language changes.
-                   The option VALUES never change, so the Sheet gets the same data in either language. -->
-              <div class="oath-text">
+                            <div class="oath-text">
                 <span data-i18n="o.s1">Ako si</span>
                 <label class="sr" for="f-name" data-i18n="o.lbl.name">Iyong buong pangalan</label>
                 <input class="w-name" id="f-name" name="name" type="text" autocomplete="name" placeholder="buong pangalan" data-i18n-attr="placeholder:o.ph.name" required /><span data-i18n="o.s2">, kilala sa digmaan bilang</span>
                 <label class="sr" for="f-alias" data-i18n="o.lbl.alias">Iyong sagisag (palayaw)</label>
                 <input class="w-alias" id="f-alias" name="alias" type="text" maxlength="18" placeholder="sagisag" data-i18n-attr="placeholder:o.ph.alias" autocomplete="off" /><span data-i18n="o.s3">. Abutin ako sa</span>
-                <label class="sr" for="f-email">Email</label>
-                <input class="w-mail" id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="email@school.edu" required /><span data-i18n="o.s5">. Sa arnis, ako ay</span>
+                <label class="sr" for="f-email">Email (opsyonal)</label>
+                <input class="w-mail" id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="email (opsyonal)" /><span data-i18n="o.s5">. Sa arnis, ako ay</span>
                 <label class="sr" for="f-exp" data-i18n="o.lbl.exp">Karanasan sa arnis</label>
                 <select id="f-exp" name="arnis_experience">
                   <option value="new" data-i18n="o.exp1">baguhan</option>
@@ -689,8 +683,9 @@
                 </select>.
               </div>
 
-              <label class="consent"><input type="checkbox" name="consent" id="f-consent" value="yes" required /><span data-i18n="consent">Pumapayag ako na gamitin ng guro ko ang mga sagot at feedback ko sa playtest para sa class project na ito. Puwede kong ipabura ang mga ito kahit kailan.</span></label>
-              <p class="form-note" data-i18n="ai.note">Ang sign-up at feedback mo ay napupunta lang sa Google Sheet ng guro. Hindi ito ipinapadala sa kahit anong AI tool.</p>
+              <label class="consent"><input type="checkbox" name="age_ok" id="f-age" value="yes" required /><span>Ako ay 18 taong gulang pataas, o pumayag ang aking magulang o guardian na sumali ako.</span></label>
+              <label class="consent"><input type="checkbox" name="consent" id="f-consent" value="yes" required /><span data-i18n="consent">Pumapayag ako na gamitin ng gumagawa ng Katipunero ang mga sagot at feedback ko sa playtest para pagandahin ang laro at para sa pananaliksik tungkol dito. Puwede kong ipabura ang mga ito kahit kailan. <a href="privacy/">Privacy</a></span></label>
+              <p class="form-note" data-i18n="ai.note">Ang sign-up at feedback mo ay napupunta lang sa Google Sheet ng gumagawa ng laro. Hindi ito ipinapadala sa kahit anong AI tool.</p>
 
               <div class="sig">
                 <div>
@@ -1246,9 +1241,10 @@
           e.preventDefault();
           msg.textContent = "";
           var bad = [];
-          [["#f-name", T("mName")], ["#f-email", T("mEmail")]].forEach(function (f) {
-            var el = $(f[0]); var ok = el.value.trim() && el.checkValidity(); el.setAttribute("aria-invalid", ok ? "false" : "true"); if (!ok) bad.push(f[1]);
+          [["#f-name", T("mName"), true], ["#f-email", T("mEmail"), false]].forEach(function (f) {
+            var el = $(f[0]); var ok = f[2] ? el.value.trim() && el.checkValidity() : !el.value.trim() || el.checkValidity(); el.setAttribute("aria-invalid", ok ? "false" : "true"); if (!ok) bad.push(f[1]);
           });
+          if (!$("#f-age").checked) bad.push(T("mAge"));
           if (!$("#f-consent").checked) bad.push(T("mConsent"));
           if (bad.length) { msg.textContent = T("missing", { list: bad.join(", ") }); return; }
           if (!alias.value.trim()) alias.value = nameIn.value.trim().split(" ")[0];
@@ -1263,16 +1259,6 @@
           });
         });
 
-        /* ---------- LANGUAGE SWITCH: redraw what the script built itself ---------- */
-        if (window.I18N) window.I18N.onChange(function () {
-          sndBtn.querySelector("span").textContent = T(soundOn ? "sndOn" : "sndOff");
-          splitManifesto();
-          if (!reduced) lightWords();
-          renderTrialText();
-          msg.textContent = "";
-          updateSig();
-          if (window.ScrollTrigger) ScrollTrigger.refresh(); // text length changed, so pinned sections move
-        });
       })();
     </script>
   </body>
