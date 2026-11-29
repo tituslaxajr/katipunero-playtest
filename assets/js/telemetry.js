@@ -34,6 +34,7 @@
     p.set("form-name", "playtest-run");
     p.set("sid", sid());
     Object.keys(row).forEach(function (k) { p.set(k, row[k]); });
+    p.set("build", (window.KATIPUNERO && window.KATIPUNERO.BUILD) || "");
     p.set("submitted_at", new Date().toISOString());
     return p;
   }
