@@ -70,7 +70,8 @@
         <p class="sr"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
 
         <div class="two">
-          <div><label class="q" for="alias">War name (sagisag)</label><input type="text" id="alias" name="alias" placeholder="ang ginamit mo sa sign-up" /></div>
+          <div><label class="q" for="alias">War name (sagisag)</label><input type="text" id="alias" name="alias" placeholder="opsyonal" /></div>
+          <div><label class="q" for="tcode">Tester code</label><input type="text" id="tcode" name="tester_code" maxlength="8" placeholder="hal. KT-7F3K (nasa sign-up)" autocomplete="off" /></div>
           <div><label class="q" for="wave">Hanggang saan ka umabot?</label>
             <select id="wave" name="furthest_wave">
               <option value="wave1">Wave 1</option><option value="wave2">Wave 2</option><option value="wave3">Wave 3</option><option value="wave4">Wave 4 (ang Teniente)</option><option value="won">Natapos ko lahat ng apat</option>
@@ -166,6 +167,7 @@
         try {
           var who = JSON.parse(localStorage.getItem("katipunero.enlisted") || "null");
           if (who && who.alias) document.getElementById("alias").value = who.alias;
+          if (who && who.code) document.getElementById("tcode").value = who.code;
         } catch (e) {}
         form.addEventListener("submit", function (e) {
           e.preventDefault();
