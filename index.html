@@ -368,6 +368,8 @@
       .foot-big { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(56px, 13vw, 240px); line-height: 0.82; color: transparent; -webkit-text-stroke: 1px rgba(239,228,207,0.35); white-space: nowrap; overflow: hidden; }
       .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; margin-top: 30px; color: var(--paper-dim); font-size: 15px; }
       .foot-row a { color: var(--paper); }
+      /* The fiction / arnis notes are sentences, not labels: give them a readable measure. */
+      .foot-row span[data-i18n="foot.fiction"] { flex: 1 1 300px; max-width: 46ch; }
 
       /* ============ INK & PAPER MOTION ============
          .rv        → default: the line settles onto the page like a fresh print
@@ -785,6 +787,7 @@
       <div class="foot-big" aria-hidden="true" data-i18n="foot.big">Isang baston.</div>
       <div class="foot-row">
         <span data-i18n="foot.made">Katipunero · combat prototype, playtest build · gawa sa Unity 6</span>
+        <span data-i18n="foot.fiction">Kathang-isip ang laro, hango sa 1896. Gawa-gawa ang mga tauhan; ang kasaysayan ang nasa likuran, hindi ang paksa. Pang-laro ang arnis dito, hindi pagtuturo. <a href="kasaysayan/">Buong paalala</a>.</span>
         <span data-i18n="foot.arnis">Ang arnis ang pambansang sining ng pakikipaglaban at isport ng Pilipinas mula pa noong 2009 (RA 9850).</span>
         <span><a href="play/" data-flood data-i18n="foot.play">Laruin</a> · <a href="feedback/" data-i18n="foot.feedback">Feedback</a> · <a href="ai/" data-i18n="foot.ai">AI disclosure</a> · <a href="kasaysayan/" data-i18n="foot.hist">Kasaysayan</a></span>
       </div>
