@@ -63,7 +63,7 @@
     <main id="main">
       <div class="kicker">Ulat ng labanan</div>
       <h1>Kumusta<br />ang laban?</h1>
-      <p class="lede">Maging tapat. Mas nakakatulong ang “pangit ang pakiramdam dito” kaysa “okay naman”. Mga 3 minuto lang ito.</p>
+      <p class="lede">Be honest. “Pangit ang pakiramdam dito” helps us more than “okay naman”. Mga 3 minuto lang ito.</p>
 
       <form name="playtest-feedback" id="fb" novalidate>
         <input type="hidden" name="form-name" value="playtest-feedback" />
@@ -72,68 +72,68 @@
         <div class="two">
           <div><label class="q" for="alias">War name (sagisag)</label><input type="text" id="alias" name="alias" placeholder="opsyonal" /></div>
           <div><label class="q" for="tcode">Tester code</label><input type="text" id="tcode" name="tester_code" maxlength="8" placeholder="hal. KT-7F3K (nasa sign-up)" autocomplete="off" /></div>
-          <div><label class="q" for="wave">Hanggang saan ka umabot?</label>
+          <div><label class="q" for="wave">How far did you get?</label>
             <select id="wave" name="furthest_wave">
               <option value="wave1">Wave 1</option><option value="wave2">Wave 2</option><option value="wave3">Wave 3</option><option value="wave4">Wave 4 (ang Teniente)</option><option value="won">Natapos ko lahat ng apat</option>
             </select></div>
         </div>
 
         <fieldset>
-          <legend>Masaya ang laban</legend>
+          <legend>Masaya ang laban (the fighting was fun)</legend>
           <div class="scale" role="radiogroup">
             <label><input type="radio" name="fun" value="1" /><span>1</span></label><label><input type="radio" name="fun" value="2" /><span>2</span></label><label><input type="radio" name="fun" value="3" /><span>3</span></label><label><input type="radio" name="fun" value="4" /><span>4</span></label><label><input type="radio" name="fun" value="5" /><span>5</span></label>
           </div>
-          <div class="ends"><span>Hindi talaga</span><span>Sobra</span></div>
+          <div class="ends"><span>Not really</span><span>Sobra</span></div>
         </fieldset>
 
         <fieldset>
-          <legend>Alam ko kung kailan mag-sangga (parry)</legend>
-          <p class="hint">Kita mo ba ang flash o wind-up ng kalaban?</p>
+          <legend>I knew when to sangga (parry)</legend>
+          <p class="hint">Could you see the enemy flash or wind-up?</p>
           <div class="scale" role="radiogroup">
             <label><input type="radio" name="parry_readable" value="1" /><span>1</span></label><label><input type="radio" name="parry_readable" value="2" /><span>2</span></label><label><input type="radio" name="parry_readable" value="3" /><span>3</span></label><label><input type="radio" name="parry_readable" value="4" /><span>4</span></label><label><input type="radio" name="parry_readable" value="5" /><span>5</span></label>
           </div>
-          <div class="ends"><span>Hindi kailanman</span><span>Palagi</span></div>
+          <div class="ends"><span>Never</span><span>Palagi</span></div>
         </fieldset>
 
         <fieldset>
-          <legend>Hirap</legend>
+          <legend>Hirap (difficulty)</legend>
           <div class="scale" role="radiogroup">
             <label><input type="radio" name="difficulty" value="1" /><span>1</span></label><label><input type="radio" name="difficulty" value="2" /><span>2</span></label><label><input type="radio" name="difficulty" value="3" /><span>3</span></label><label><input type="radio" name="difficulty" value="4" /><span>4</span></label><label><input type="radio" name="difficulty" value="5" /><span>5</span></label>
           </div>
-          <div class="ends"><span>Masyadong madali</span><span>Masyadong mahirap</span></div>
+          <div class="ends"><span>Too easy</span><span>Masyadong mahirap</span></div>
         </fieldset>
 
-        <div><label class="q" for="best">Pinakamagandang moment</label><textarea id="best" name="best_moment" placeholder="Kailan pinaka-astig ang pakiramdam?"></textarea></div>
-        <div><label class="q" for="worst">Pinaka-nakakainis na moment</label><textarea id="worst" name="frustration" placeholder="Kailan parang unfair, nakakalito o clunky?"></textarea></div>
-        <div><label class="q" for="teniente">Wave 4: nung tumakbo ang Teniente para pumito…</label>
+        <div><label class="q" for="best">Best moment</label><textarea id="best" name="best_moment" placeholder="Kailan pinaka-astig ang pakiramdam?"></textarea></div>
+        <div><label class="q" for="worst">Most frustrating moment</label><textarea id="worst" name="frustration" placeholder="Kailan parang unfair, nakakalito o clunky?"></textarea></div>
+        <div><label class="q" for="teniente">Wave 4: when the Teniente ran off to whistle…</label>
           <select id="teniente" name="teniente_whistle">
             <option value="">Choose one</option>
-            <option value="stopped">Nahabol ko siya at napigilan ang pito</option>
-            <option value="tried">Hinabol ko pero dumating pa rin ang mga tauhan niya</option>
-            <option value="let">Nakita kong tumakbo pero hinayaan ko</option>
-            <option value="missed">Hindi ko napansin na tumakbo siya</option>
-            <option value="not_reached">Hindi ako umabot sa wave 4</option>
+            <option value="stopped">I chased him down and stopped the whistle</option>
+            <option value="tried">I chased him pero dumating pa rin ang mga tauhan niya</option>
+            <option value="let">I saw him run pero hinayaan ko</option>
+            <option value="missed">I did not notice him run</option>
+            <option value="not_reached">I did not reach wave 4</option>
           </select></div>
-        <div><label class="q" for="agaw">Nakagawa ka ba ng Agaw (disarm)?</label>
+        <div><label class="q" for="agaw">Did you land an Agaw (disarm)?</label>
           <select id="agaw" name="agaw_result">
             <option value="">Choose one</option>
             <option value="yes">Oo</option>
-            <option value="tried">Sinubukan ko pero hindi gumana</option>
-            <option value="unknown">Hindi ko alam kung paano</option>
+            <option value="tried">I tried pero hindi gumana</option>
+            <option value="unknown">I did not know how</option>
           </select></div>
-        <div><label class="q" for="arnis">Arnis ba talaga ang pakiramdam?</label><p class="hint">Para sa practitioners: may mali ba sa anggulo, footwork, terms o technique?</p><textarea id="arnis" name="arnis_authenticity"></textarea></div>
+        <div><label class="q" for="arnis">Does it actually feel like arnis?</label><p class="hint">For practitioners: may mali ba sa anggulo, footwork, terms o technique?</p><textarea id="arnis" name="arnis_authenticity"></textarea></div>
 
         <div class="two">
           <div><label class="q" for="ctrl">Naglaro gamit ang</label><select id="ctrl" name="controls"><option value="kbm">Keyboard + mouse</option><option value="controller">Controller</option></select></div>
-          <div><label class="q" for="perf">Smooth ba ang takbo?</label><select id="perf" name="performance"><option value="smooth">Smooth</option><option value="some">May kaunting stutter</option><option value="bad">Laggy / mahirap laruin</option><option value="broken">Hindi nag-load</option></select></div>
+          <div><label class="q" for="perf">Did it run smoothly?</label><select id="perf" name="performance"><option value="smooth">Smooth</option><option value="some">A bit of stutter</option><option value="bad">Laggy / mahirap laruin</option><option value="broken">Hindi nag-load</option></select></div>
         </div>
 
-        <div><label class="q" for="bug">Bugs o iba pang masasabi?</label><textarea id="bug" name="bugs" placeholder="Opsyonal"></textarea></div>
+        <div><label class="q" for="bug">Bugs or anything else?</label><textarea id="bug" name="bugs" placeholder="Opsyonal"></textarea></div>
 
         <div>
           <label style="display: flex; gap: 12px; align-items: flex-start; font-size: 16px; cursor: pointer">
             <input type="checkbox" id="link-stats" style="width: 20px; height: 20px; flex: none; margin-top: 3px; accent-color: var(--crimson)" />
-            <span>Isama ang anonymous gameplay stats ko (waves, parries, grades) sa report na ito. <a href="../privacy/" target="_blank" rel="noopener">Privacy</a></span>
+            <span>Include my anonymous gameplay stats (waves, parries, grades) sa report na ito. <a href="../privacy/" target="_blank" rel="noopener">Privacy</a></span>
           </label>
           <input type="hidden" name="run_sid" id="run-sid" />
         </div>
@@ -144,18 +144,18 @@
 
       <div class="thanks" aria-live="polite">
         <h2>Salamat,<br /><span id="thx-name">kasama</span>.</h2>
-        <p>Natanggap na ang report mo. Puwede kang <a href="../play/">lumaban ulit</a>. Malaking tulong ang bawat laro.</p>
+        <p>Natanggap na ang report mo. You can <a href="../play/">lumaban ulit</a>. Every run helps a lot.</p>
         <div class="know">
           <div class="kicker">Alamin pa</div>
-          <p>Kathang-isip ang laban. Totoo ang rebolusyon. Kung na-curious ka, dito magsimula:</p>
+          <p>The fight is fiction. Totoo ang rebolusyon. If you got curious, start here:</p>
           <ul>
-            <li><i>The Revolt of the Masses</i>, Teodoro Agoncillo (1956). Ang classic na kuwento ng Katipunan at ni Bonifacio.</li>
-            <li><i>Pasyon and Revolution</i>, Reynaldo Ileto (1979). Paano naintindihan ng mga ordinaryong Pilipino ang rebolusyon.</li>
-            <li><i>Kartilya ng Katipunan</i>, Emilio Jacinto. Ang mga aral na sinumpaan ng bawat kasapi. Maikli lang, kayang basahin ngayon.</li>
-            <li><i>Filipino Martial Culture</i>, Mark V. Wiley (1997). Ang kasaysayan at mga maestro ng arnis, eskrima at kali.</li>
-            <li>Bisitahin ang Museo ng Katipunan sa Pinaglabanan Shrine sa San Juan, at ang <a href="https://nhcp.gov.ph/" target="_blank" rel="noopener">National Historical Commission of the Philippines</a>.</li>
+            <li><i>The Revolt of the Masses</i>, Teodoro Agoncillo (1956). The classic account of the Katipunan and Bonifacio.</li>
+            <li><i>Pasyon and Revolution</i>, Reynaldo Ileto (1979). How ordinary Filipinos understood the revolution.</li>
+            <li><i>Kartilya ng Katipunan</i>, Emilio Jacinto. Ang mga aral na sinumpaan ng bawat kasapi. Short, you can read it right now.</li>
+            <li><i>Filipino Martial Culture</i>, Mark V. Wiley (1997). The history and the maestros of arnis, eskrima and kali.</li>
+            <li>Visit the Museo ng Katipunan at Pinaglabanan Shrine in San Juan, and the <a href="https://nhcp.gov.ph/" target="_blank" rel="noopener">National Historical Commission of the Philippines</a>.</li>
           </ul>
-          <p><a href="../kasaysayan/">Ano ang totoo at ano ang kathang-isip sa laro →</a></p>
+          <p><a href="../kasaysayan/">What is real and what is fiction in the game →</a></p>
         </div>
       </div>
     </main>
