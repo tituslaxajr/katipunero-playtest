@@ -43,6 +43,15 @@
       .stage { position: fixed; inset: 52px 0 0 0; display: grid; place-items: center; }
       canvas#unity-canvas { width: 100%; height: 100%; display: block; background: var(--ink); outline: none; }
 
+      /* Frame-rate readout: what the playtester's machine is actually doing (F3 hides it). */
+      #perf {
+        position: absolute; left: 10px; bottom: 10px; z-index: 5; pointer-events: none;
+        font-family: var(--mono); font-size: 11px; line-height: 1.5; letter-spacing: 0.06em;
+        color: var(--paper-dim); background: rgba(12, 10, 8, 0.6); border: 1px solid var(--line);
+        padding: 6px 9px; white-space: pre; opacity: 0.75;
+      }
+      #perf[hidden] { display: none; }
+
       /* Loading + "click to fight" overlay */
       .gate {
         position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
@@ -121,6 +130,7 @@
 
     <main class="stage">
       <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="perf" hidden>fps —</div>
       <div class="gate" id="gate">
         <div>
           <h1>TONDO<br><em>1896</em></h1>
@@ -181,6 +191,12 @@
       })();
 
       var canvas = document.getElementById("unity-canvas");
+      // How many device pixels to draw per CSS pixel. 1 = fastest and the same feel everywhere;
+      // ?dpr=2 (or 1.5) renders sharper at a real cost in framerate. Unity reads this through
+      // Module.devicePixelRatio, and the game reads it back for mouse sensitivity.
+      var RENDER_DPR = Math.min(Math.max(parseFloat(new URLSearchParams(location.search).get("dpr")) || 1, 0.5), 3);
+      window.katipuneroRenderDpr = RENDER_DPR;
+
       var gate = document.getElementById("gate");
       var fill = document.getElementById("fill");
       var pct = document.getElementById("pct");
@@ -232,6 +248,11 @@
       function startGame() {
       createUnityInstance(canvas, {
         arguments: [],
+        // The browser would otherwise render the canvas at the display's zoom level: a 150 %-scaled
+        // 1080p laptop draws 2880x1620 (about 5 Mpixels) and pays for every one of them. Pinned to 1
+        // CSS pixel, which also keeps the mouse feeling the same on every machine (CameraRig/LookTuning
+        // divides look sensitivity by this). ?dpr=2 in the URL opts back in to a crisper, slower frame.
+        devicePixelRatio: RENDER_DPR,
         dataUrl: "Build/play.data.unityweb",
         frameworkUrl: "Build/play.framework.js.unityweb",
         codeUrl: "Build/play.wasm.unityweb",
@@ -250,6 +271,32 @@
         document.getElementById("fight").focus();
       }).catch(showError);
       }
+
+      // ───────── frame-rate readout ─────────
+      // Playtesters can read it out to us ("30 fps at 1920x1080"), which tells us whether a report of
+      // "it lags" is the machine, the resolution, or the game. F3 toggles it; it costs nothing to run.
+      (function () {
+        var perf = document.getElementById("perf");
+        var frames = 0, last = performance.now(), shown = true;
+        function tick(now) {
+          frames++;
+          if (now - last >= 500) {
+            var fps = Math.round((frames * 1000) / (now - last));
+            frames = 0; last = now;
+            if (shown && !perf.hidden) {
+              perf.textContent = fps + " fps
+" + canvas.width + "x" + canvas.height + "  dpr " + RENDER_DPR;
+            }
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        // Shown once the game starts, so it never sits on top of the loading screen.
+        document.getElementById("fight").addEventListener("click", function () { perf.hidden = false; });
+        window.addEventListener("keydown", function (e) {
+          if (e.code === "F3") { e.preventDefault(); shown = !shown; perf.hidden = !shown; }
+        });
+      })();
 
       function showError(msg) {
         var el = document.getElementById("err");
